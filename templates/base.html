@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KBPM Campus Web Portal | BCA Department, Pandharpur</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="brand">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="KBPM" class="brand-logo" onerror="this.style.display='none'">
+      <span class="brand-title">KBPM Campus Web Portal</span>
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('circulars') }}">Circulars</a>
+      <a href="{{ url_for('materials') }}">Materials</a>
+      <a href="{{ url_for('helpdesk') }}">Helpdesk</a>
+      <a href="{{ url_for('tickets') }}">Track Ticket</a>
+      {% if session.get('user_id') %}
+        {% if session.get('role') == 'admin' %}
+          <a href="{{ url_for('admin_dashboard') }}" class="btn-nav-login">Admin Panel</a>
+        {% elif session.get('role') == 'faculty' %}
+          <a href="{{ url_for('faculty_dashboard') }}" class="btn-nav-login">Faculty Panel</a>
+        {% else %}
+          <a href="{{ url_for('logout') }}" class="btn-nav-login">Logout ({{ session.get('username') }})</a>
+        {% endif %}
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn-nav-login">Login</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container" style="margin-bottom: 0;">
+        {% for category, msg in messages %}
+          <div class="alert alert-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <button class="assistant-btn" onclick="toggleAssistant()">💬 BCA Campus Assistant</button>
+  <div class="assistant-box" id="assistantBox">
+    <div class="assistant-header">
+      <span>KBPM Smart Assistant</span>
+      <span style="cursor:pointer;" onclick="toggleAssistant()">✖</span>
+    </div>
+    <div class="assistant-messages" id="assistantMessages">
+      <div class="bot-msg">Hello! Ask me about <b>exam schedules</b>, <b>BCA notes</b>, <b>syllabi</b>, or <b>ticket status</b>.</div>
+    </div>
+    <div class="assistant-input">
+      <input type="text" id="assistantQuery" placeholder="Ask a question..." onkeypress="if(event.key==='Enter') sendAssistantMessage()">
+      <button onclick="sendAssistantMessage()">Send</button>
+    </div>
+  </div>
+
+  <footer>
+    Rayat Shikshan Sanstha's Karmaveer Bhaurao Patil Mahavidyalaya, Pandharpur (Autonomous) — Department of BCA
+  </footer>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

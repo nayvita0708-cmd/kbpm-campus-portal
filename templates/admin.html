@@ -1,0 +1,105 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">🛡️ Admin / HOD Panel</div>
+    <a href="#overview" class="active">📊 Dashboard</a>
+    <a href="#circulars-sec">📢 Manage Circulars</a>
+    <a href="#tickets-sec">🎫 Helpdesk Tickets</a>
+    <a href="#users-sec">👥 Faculty &amp; Users</a>
+    <a href="{{ url_for('backup_database') }}">💾 Download DB Backup</a>
+    <a href="{{ url_for('logout') }}">🚪 Logout</a>
+  </aside>
+  <main class="dashboard-main">
+    <h2 style="margin-bottom:1.2rem; color:#0a2558;">Admin &amp; HOD Dashboard</h2>
+    <div class="kpi-grid" id="overview">
+      <div class="kpi-card kpi-blue"><h3>{{ stats.users }}</h3><p>Total Users</p></div>
+      <div class="kpi-card kpi-green"><h3>{{ stats.circulars }}</h3><p>Total Circulars</p></div>
+      <div class="kpi-card kpi-purple"><h3>{{ stats.materials }}</h3><p>Total Materials</p></div>
+      <div class="kpi-card kpi-orange"><h3>{{ stats.open_tickets }}</h3><p>Open Tickets</p></div>
+    </div>
+    <div class="card-box" style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center;">
+      <strong>Quick Actions:</strong>
+      <a href="#circulars-sec" class="btn-blue">+ Publish Circular</a>
+      <a href="{{ url_for('faculty_dashboard') }}" class="btn-green">+ Upload Material</a>
+      <a href="#tickets-sec" class="btn-purple">View Tickets</a>
+      <a href="{{ url_for('backup_database') }}" class="btn-blue">⬇ Backup Database</a>
+    </div>
+    <div class="card-box" id="circulars-sec">
+      <h3 style="margin-bottom:1rem;">📢 Publish New Circular / Exam Notice</h3>
+      <form method="POST" action="{{ url_for('add_circular') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Circular Title *</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g., BCA Sem-IV Exam Timetable" required>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category" class="form-control">
+              <option value="Examination">Examination</option>
+              <option value="Practical">Practical / Viva</option>
+              <option value="Event">Event</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Attach PDF (Optional)</label>
+            <input type="file" name="circular_file" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notice Details</label>
+          <input type="text" name="description" class="form-control" placeholder="Brief summary of the notice">
+        </div>
+        <button type="submit" class="btn-blue">Publish Circular</button>
+      </form>
+    </div>
+    <div class="card-box" id="tickets-sec">
+      <h3 style="margin-bottom:1rem;">🎫 Manage &amp; Respond to Student Helpdesk Tickets</h3>
+      <div class="table-responsive">
+        <table>
+          <thead><tr><th>Ticket</th><th>Student</th><th>Query</th><th>Status &amp; Reply</th></tr></thead>
+          <tbody>
+            {% for t in tickets %}
+            <tr>
+              <td><strong>{{ t.ticket_ref }}</strong><br><small>{{ t.category }}</small></td>
+              <td>{{ t.student_name }}<br><small>{{ t.student_email }}</small></td>
+              <td><strong>{{ t.subject }}</strong><br>{{ t.query_text }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('update_ticket', ticket_id=t.id) }}" style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <select name="status" class="form-control" style="width:130px;">
+                    <option value="Open" {% if t.status=='Open' %}selected{% endif %}>Open</option>
+                    <option value="In Progress" {% if t.status=='In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Resolved" {% if t.status=='Resolved' %}selected{% endif %}>Resolved</option>
+                  </select>
+                  <input type="text" name="response_text" value="{{ t.response_text }}" class="form-control" style="width:220px;">
+                  <button type="submit" class="btn-blue">Save</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-box" id="users-sec">
+      <h3 style="margin-bottom:1rem;">👥 Add Faculty / HOD Administrator Account</h3>
+      <form method="POST" action="{{ url_for('add_staff_user') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="form-grid">
+          <input type="text" name="username" placeholder="Username / Staff ID" class="form-control" required>
+          <input type="text" name="full_name" placeholder="Full Name (e.g., Dr. HOD BCA)" class="form-control" required>
+          <input type="email" name="email" placeholder="Official Email" class="form-control" required>
+          <select name="role" class="form-control">
+            <option value="faculty">Faculty</option>
+            <option value="admin">Admin / HOD</option>
+          </select>
+          <input type="password" name="password" placeholder="Password (min 6 chars)" class="form-control" required>
+        </div>
+        <button type="submit" class="btn-green">+ Create Staff Account</button>
+      </form>
+    </div>
+  </main>
+</div>
+{% endblock %}

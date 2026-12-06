@@ -1,0 +1,63 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">👨‍🏫 Faculty Panel</div>
+    <a href="#dashboard" class="active">📊 Dashboard</a>
+    <a href="#upload">📤 Upload Material</a>
+    <a href="#mymaterials">📚 My Materials</a>
+    <a href="{{ url_for('tickets') }}">🎫 Student Tickets</a>
+    <a href="{{ url_for('logout') }}">🚪 Logout</a>
+  </aside>
+  <main class="dashboard-main">
+    <h2 style="margin-bottom:1.2rem; color:#0a2558;">Faculty Dashboard</h2>
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-blue"><h3>{{ materials|length }}</h3><p>Materials Uploaded</p></div>
+      <div class="kpi-card kpi-green"><h3>{{ circulars_count }}</h3><p>Circulars (Dept.)</p></div>
+      <div class="kpi-card kpi-purple"><h3>{{ pending_tickets }}</h3><p>Pending Tickets</p></div>
+    </div>
+    <div class="card-box" id="upload">
+      <h3 style="margin-bottom:1rem;">+ Upload New Study Material / Notes / Question Paper</h3>
+      <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Subject Name *</label>
+            <input type="text" name="subject" class="form-control" placeholder="e.g., Python Programming" required>
+          </div>
+          <div class="form-group">
+            <label>Class *</label>
+            <select name="class_name" class="form-control">
+              <option value="BCA-I">BCA-I</option>
+              <option value="BCA-II" selected>BCA-II</option>
+              <option value="BCA-III">BCA-III</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Select File (PDF/DOC/PPT, Max 5MB) *</label>
+            <input type="file" name="material_file" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" name="description" class="form-control" placeholder="Unit notes, syllabus, or previous year question paper">
+        </div>
+        <button type="submit" class="btn-blue">⬆ Upload New Material</button>
+      </form>
+    </div>
+    <div class="card-box" id="mymaterials">
+      <h3 style="margin-bottom:1rem;">Uploaded Materials</h3>
+      <div class="table-responsive">
+        <table>
+          <thead><tr><th>Subject</th><th>Class</th><th>File</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for m in materials %}
+            <tr><td>{{ m.subject }}</td><td>{{ m.class_name }}</td><td>{{ m.file_name }}</td><td>{{ m.created_at }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="hero-banner">
+  <div class="hero-content">
+    <h1>Welcome to<br>KBPM Campus Web Portal</h1>
+    <p>Smart Notice Hub &amp; BCA Digital Helpdesk — Karmaveer Bhaurao Patil Mahavidyalaya, Pandharpur</p>
+    <div class="hero-buttons">
+      <a href="{{ url_for('circulars') }}" class="btn-primary">📢 View Circulars</a>
+      <a href="{{ url_for('helpdesk') }}" class="btn-blue">🎧 Get Help</a>
+      <a href="{{ url_for('materials') }}" class="btn-blue">📚 Study Materials</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card-box">
+    <div class="page-header">
+      <div class="page-title-group">
+        <span class="page-icon">📢</span>
+        <div>
+          <h2>Latest BCA Circulars &amp; Exam Updates</h2>
+          <p>Official notifications from the Department of Computer Applications</p>
+        </div>
+      </div>
+      <a href="{{ url_for('circulars') }}" class="btn-blue">View All Circulars</a>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr><th>Sr. No.</th><th>Title</th><th>Category</th><th>Date</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for c in circulars %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ c.title }}</strong><br><small style="color:#64748b;">{{ c.description }}</small></td>
+            <td>{{ c.category }}</td>
+            <td>{{ c.created_at }}</td>
+            <td><a href="{{ url_for('download_file', filename=c.file_name or 'notice.pdf') }}" class="btn-blue">⬇ Download</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

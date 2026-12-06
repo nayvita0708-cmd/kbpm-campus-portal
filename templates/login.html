@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-left">
+    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="KBPM" style="width:80px; height:80px; border-radius:50%; background:#fff; padding:4px; margin-bottom:1rem;" onerror="this.style.display='none'">
+    <h2>KBPM Campus Web Portal</h2>
+    <p style="margin-top:0.6rem; color:#dbeafe;">Smart Notice Hub &amp; BCA Digital Helpdesk</p>
+    <p style="margin-top:1.5rem; font-size:0.85rem; color:#bfdbfe;">
+      Default Demo Credentials:<br>
+      Admin/HOD: <b>admin</b> / <b>Admin@123</b><br>
+      Faculty: <b>faculty</b> / <b>Faculty@123</b><br>
+      Student: <b>4017</b> / <b>Student@123</b>
+    </p>
+  </div>
+
+  <div class="login-right">
+    <h2 style="text-align:center; color:#0a2558; margin-bottom:1.2rem;">🔒 Portal Login</h2>
+    <form method="POST" action="{{ url_for('login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="login">
+      <div class="form-group">
+        <label>Username / Roll No. *</label>
+        <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+      </div>
+      <div class="form-group">
+        <label>Password *</label>
+        <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+      </div>
+      <button type="submit" class="btn-blue" style="width:100%; justify-content:center;">Login</button>
+    </form>
+
+    <hr style="margin:1.5rem 0; border:0; border-top:1px solid #e2e8f0;">
+
+    <h4 style="color:#0a2558; margin-bottom:0.8rem;">New BCA Student? Register Below</h4>
+    <form method="POST" action="{{ url_for('login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="register">
+      <div class="form-grid">
+        <input type="text" name="username" placeholder="Roll No. (e.g., 4018)" class="form-control" required>
+        <input type="text" name="full_name" placeholder="Full Name" class="form-control" required>
+        <input type="email" name="email" placeholder="Email Address" class="form-control" required>
+        <select name="class_name" class="form-control">
+          <option value="BCA-I">BCA-I</option>
+          <option value="BCA-II">BCA-II</option>
+          <option value="BCA-III">BCA-III</option>
+        </select>
+        <input type="password" name="password" placeholder="Create Password" class="form-control" required>
+      </div>
+      <button type="submit" class="btn-green" style="width:100%;">Register Student Account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

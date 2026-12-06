@@ -1,0 +1,45 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="card-box">
+    <div class="page-header">
+      <div class="page-title-group">
+        <span class="page-icon">📢</span>
+        <div>
+          <h2>Campus Circulars</h2>
+          <p>Latest notices, examination timetables, practical schedules, and announcements from the college.</p>
+        </div>
+      </div>
+      <form method="GET" action="{{ url_for('circulars') }}">
+        <select name="category" class="form-control" onchange="this.form.submit()">
+          <option value="All" {% if selected_category=='All' %}selected{% endif %}>All Categories</option>
+          <option value="Examination" {% if selected_category=='Examination' %}selected{% endif %}>Examination</option>
+          <option value="Practical" {% if selected_category=='Practical' %}selected{% endif %}>Practical / Viva</option>
+          <option value="Event" {% if selected_category=='Event' %}selected{% endif %}>Event</option>
+          <option value="General" {% if selected_category=='General' %}selected{% endif %}>General</option>
+        </select>
+      </form>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr><th>Sr. No.</th><th>Title</th><th>Category</th><th>Date</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for c in circulars %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ c.title }}</strong><br><small style="color:#64748b;">{{ c.description }}</small></td>
+            <td>{{ c.category }}</td>
+            <td>{{ c.created_at }}</td>
+            <td><a href="{{ url_for('download_file', filename=c.file_name or 'circular.pdf') }}" class="btn-blue">⬇ Download</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">No circulars found in this category.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

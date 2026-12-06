@@ -1,0 +1,41 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="card-box">
+    <div class="page-header">
+      <div class="page-title-group">
+        <span class="page-icon">📖</span>
+        <div>
+          <h2>Notes &amp; Materials Vault</h2>
+          <p>BCA study materials, syllabi, question papers, notes, and lab manuals.</p>
+        </div>
+      </div>
+      <form method="GET" action="{{ url_for('materials') }}" style="display:flex; gap:8px;">
+        <input type="text" name="q" value="{{ search_q }}" placeholder="Search materials..." class="form-control">
+        <button type="submit" class="btn-blue">🔍</button>
+      </form>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr><th>Sr. No.</th><th>Subject</th><th>Class</th><th>Material</th><th>Uploaded By</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for m in materials %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ m.subject }}</strong></td>
+            <td>{{ m.class_name }}</td>
+            <td>📄 {{ m.file_name }}</td>
+            <td>{{ m.faculty_name }}</td>
+            <td><a href="{{ url_for('download_file', filename=m.file_name) }}" class="btn-blue">⬇ Download</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">No study materials found matching your search.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

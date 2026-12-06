@@ -1,0 +1,49 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="card-box">
+    <div class="page-header">
+      <div class="page-title-group">
+        <span class="page-icon">🎫</span>
+        <div>
+          <h2>My Tickets</h2>
+          <p>Track the live status and department response of submitted queries.</p>
+        </div>
+      </div>
+      <form method="GET" action="{{ url_for('tickets') }}" style="display:flex; gap:8px;">
+        <input type="text" name="ref" value="{{ ref_search }}" placeholder="Search #TK1001..." class="form-control">
+        <button type="submit" class="btn-blue">Search</button>
+      </form>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr><th>Ticket No.</th><th>Subject</th><th>Category</th><th>Submitted On</th><th>Status</th><th>Department Response</th></tr>
+        </thead>
+        <tbody>
+          {% for t in tickets %}
+          <tr>
+            <td><strong>{{ t.ticket_ref }}</strong></td>
+            <td>{{ t.subject }}</td>
+            <td>{{ t.category }}</td>
+            <td>{{ t.created_at }}</td>
+            <td>
+              {% if t.status == 'Resolved' %}
+                <span class="badge badge-resolved">Resolved</span>
+              {% elif t.status == 'In Progress' %}
+                <span class="badge badge-progress">In Progress</span>
+              {% else %}
+                <span class="badge badge-open">Open</span>
+              {% endif %}
+            </td>
+            <td>{{ t.response_text }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">No tickets found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
